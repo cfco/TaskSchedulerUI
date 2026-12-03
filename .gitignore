@@ -1,0 +1,25 @@
+# 备份包（个人任务数据，绝不进入公开仓库）
+*.backup.json
+taskui-backup.json
+任务管家备份-*.json
+backup*.json
+
+# 本地凭证（实际存放在 ~/.taskui/，这里再挡一层）
+webdav.json
+github.json
+.taskui/
+.env
+.env.*
+
+# 运行时与编辑器
+node_modules/
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# 工作记录（含本机路径与调试信息）
+.workbuddy/
+Temp/

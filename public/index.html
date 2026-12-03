@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>任务管家 · Windows 任务计划程序</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" id="icon-sprite">
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M14.5 6.5l3 3"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-1.5 5M20 5v6h-6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-flash" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></symbol>
+    <symbol id="i-off" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.1 2.1-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6V21h-3v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1-2.1-2.1.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H3v-3h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1 2.1-2.1.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.6V3h3v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1 2.1 2.1-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1H21v3h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  </svg>
+
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark"><svg><use href="#i-flash"/></svg></div>
+        <div class="brand-text"><strong>任务管家</strong><span>Windows 任务计划</span></div>
+      </div>
+
+      <button class="new-task-btn" id="btn-new">
+        <svg><use href="#i-plus"/></svg> 新建任务
+      </button>
+
+      <nav class="nav" id="nav-list">
+        <button class="nav-item active" data-view="all"><svg><use href="#i-grid"/></svg><span>全部任务</span><b id="nav-count-all">0</b></button>
+        <button class="nav-item mine" data-view="mine"><svg><use href="#i-folder"/></svg><span>我的任务</span><b id="nav-count-mine">0</b></button>
+        <button class="nav-item" data-view="enabled"><svg><use href="#i-check"/></svg><span>已启用</span><b id="nav-count-enabled">0</b></button>
+        <button class="nav-item" data-view="running"><svg><use href="#i-flash"/></svg><span>正在运行</span><b id="nav-count-running">0</b></button>
+        <button class="nav-item" data-view="disabled"><svg><use href="#i-off"/></svg><span>已禁用</span><b id="nav-count-disabled">0</b></button>
+      </nav>
+
+      <div class="side-section">
+        <div class="side-section-title"><svg><use href="#i-folder"/></svg> 任务文件夹</div>
+        <div id="folder-list" class="folder-list"></div>
+        <button class="more-btn" id="btn-more" title="显示系统任务"><svg><use href="#i-chevron"/></svg><span>更多...</span></button>
+      </div>
+
+      <div class="side-footer">
+        <div class="side-footer-icon"><svg><use href="#i-shield"/></svg></div>
+        <div><strong>本地安全运行</strong><span>数据仅在本机，调用系统任务计划程序</span></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1>任务总览</h1>
+          <p id="today-text">—</p>
+        </div>
+        <div class="topbar-actions">
+          <label class="search-box">
+            <svg><use href="#i-search"/></svg>
+            <input type="search" id="search" placeholder="搜索任务名称、描述或程序…" autocomplete="off">
+          </label>
+          <button class="icon-btn" id="btn-refresh" title="刷新"><svg><use href="#i-refresh"/></svg></button>
+          <button class="icon-btn" id="btn-settings" title="设置默认任务文件夹"><svg><use href="#i-gear"/></svg></button>
+        </div>
+      </header>
+
+      <section class="stats" id="stats">
+        <div class="stat-card"><div class="stat-icon blue"><svg><use href="#i-list"/></svg></div><div><span>任务总数</span><strong id="stat-total">0</strong></div></div>
+        <div class="stat-card"><div class="stat-icon green"><svg><use href="#i-check"/></svg></div><div><span>已启用</span><strong id="stat-enabled">0</strong></div></div>
+        <div class="stat-card"><div class="stat-icon amber"><svg><use href="#i-flash"/></svg></div><div><span>正在运行</span><strong id="stat-running">0</strong></div></div>
+        <div class="stat-card"><div class="stat-icon gray"><svg><use href="#i-off"/></svg></div><div><span>已禁用</span><strong id="stat-disabled">0</strong></div></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div class="tabs" id="filter-tabs">
+            <button class="tab active" data-view="all">全部</button>
+            <button class="tab" data-view="enabled">已启用</button>
+            <button class="tab" data-view="disabled">已禁用</button>
+            <button class="tab" data-view="running">运行中</button>
+          </div>
+          <div class="panel-head-right"><span id="result-count">0 个任务</span></div>
+        </div>
+        <div class="table-wrap">
+          <table class="task-table">
+            <thead><tr>
+              <th>任务名称</th><th>状态</th><th>触发器</th><th>上次运行</th><th>结果</th><th>下次运行</th><th class="right">操作</th>
+            </tr></thead>
+            <tbody id="task-body"></tbody>
+          </table>
+          <div id="empty-state" class="empty-state" hidden>
+            <div class="empty-icon"><svg><use href="#i-search"/></svg></div>
+            <h3>没有找到任务</h3>
+            <p>试试调整搜索词或筛选条件，或者新建一个任务。</p>
+          </div>
+        </div>
+      </section>
+      <div class="page-footer">任务管家 · 基于 Windows 任务计划程序 · 所有操作仅在本机生效</div>
+    </main>
+  </div>
+
+  <!-- 编辑 / 新建任务弹窗 -->
+  <div class="overlay" id="editor-overlay" hidden>
+    <div class="dialog editor-dialog" role="dialog" aria-modal="true">
+      <div class="dialog-head">
+        <div><h2 id="editor-title">新建任务</h2><p id="editor-subtitle">设置任务的运行方式与时间</p></div>
+        <button class="icon-btn" data-close="editor"><svg><use href="#i-close"/></svg></button>
+      </div>
+      <div class="editor-tabs" id="editor-tabs">
+        <button class="editor-tab active" data-tab="general">常规</button>
+        <button class="editor-tab" data-tab="trigger">触发器</button>
+        <button class="editor-tab" data-tab="action">操作</button>
+        <button class="editor-tab" data-tab="settings">条件与设置</button>
+      </div>
+      <form id="task-form" autocomplete="off">
+        <div class="dialog-body">
+          <!-- 常规 -->
+          <div class="form-page active" data-page="general">
+            <div class="field"><label for="f-name">任务名称 <em>*</em></label><input id="f-name" required maxlength="80" placeholder="例如：每天备份工作文档"><small>给任务起一个容易识别的名字</small></div>
+            <div class="field"><label for="f-desc">描述</label><textarea id="f-desc" rows="3" placeholder="这个任务是做什么的？（可选）"></textarea></div>
+            <div class="field"><label for="f-path">存放文件夹</label><div class="input-with-icon"><svg><use href="#i-folder"/></svg><input id="f-path" value="\" placeholder="\ 表示根目录"></div><small>例如：\我的任务\  （末尾会自动补 \）</small></div>
+          </div>
+          <!-- 触发器 -->
+          <div class="form-page" data-page="trigger">
+            <div class="field"><label for="f-trigger-type">触发方式</label>
+              <select id="f-trigger-type">
+                <option value="daily">每天</option>
+                <option value="once">仅一次</option>
+                <option value="weekly">每周</option>
+                <option value="repeat">重复间隔（每 N 分钟 / 小时 / 天）</option>
+                <option value="atlogon">登录时</option>
+                <option value="atstartup">启动时</option>
+              </select>
+            </div>
+            <div id="trigger-schedule">
+              <div class="field-row">
+                <div class="field"><label for="f-date">开始日期</label><input type="date" id="f-date"></div>
+                <div class="field"><label for="f-time">开始时间</label><input type="time" id="f-time" value="09:00"></div>
+              </div>
+              <div class="field" id="f-daily-row"><label for="f-days-interval">每隔</label><div class="inline-input"><input type="number" id="f-days-interval" min="1" value="1"><span>天执行一次</span></div></div>
+              <div class="field" id="f-repeat-row" hidden><label for="f-interval-value">每隔</label><div class="inline-input"><input type="number" id="f-interval-value" min="1" value="15"><select id="f-interval-unit"><option value="minute">分钟</option><option value="hour">小时</option><option value="day">天</option></select><span>执行一次（从上面的开始时间起持续重复）</span></div></div>
+              <div class="field" id="f-repeat-end-row" hidden><label>结束时间（可选）</label><div class="field-row"><input type="date" id="f-end-date"><input type="time" id="f-end-time" value="23:59"></div><small>留空则一直重复</small></div>
+              <div class="field" id="f-weekly-row" hidden><label>选择星期</label><div class="weekdays" id="f-weekdays">
+                <label><input type="checkbox" value="Monday" checked><span>一</span></label>
+                <label><input type="checkbox" value="Tuesday"><span>二</span></label>
+                <label><input type="checkbox" value="Wednesday"><span>三</span></label>
+                <label><input type="checkbox" value="Thursday"><span>四</span></label>
+                <label><input type="checkbox" value="Friday"><span>五</span></label>
+                <label><input type="checkbox" value="Saturday"><span>六</span></label>
+                <label><input type="checkbox" value="Sunday"><span>日</span></label>
+              </div></div>
+              <div class="field" id="f-weeks-row" hidden><label for="f-weeks-interval">每隔</label><div class="inline-input"><input type="number" id="f-weeks-interval" min="1" value="1"><span>周执行一次</span></div></div>
+            </div>
+            <p class="hint-box"><svg><use href="#i-info"/></svg> “登录时 / 启动时”无需设置日期时间。</p>
+            <div class="extra-triggers">
+              <div class="extra-triggers-title">附加触发时间 <span>（可加多个，例如每天 00:01 和 09:00 各运行一次）</span></div>
+              <div id="extra-trigger-list" class="extra-trigger-list"></div>
+              <div class="extra-trigger-add">
+                <input type="time" id="f-extra-time" value="09:00" aria-label="附加触发时间">
+                <button type="button" class="ghost-btn" id="btn-add-trigger">添加时间</button>
+              </div>
+            </div>
+          </div>
+          <!-- 操作 -->
+          <div class="form-page" data-page="action">
+            <div class="field"><label for="f-execute">程序或脚本 <em>*</em></label><div class="input-with-btn"><input id="f-execute" required placeholder="例如：C:\Windows\System32\notepad.exe"><button type="button" class="ghost-btn" id="btn-browse">浏览…</button></div><small>填写完整路径，或直接写程序名（如 notepad.exe）</small></div>
+            <div class="field"><label for="f-args">参数</label><input id="f-args" placeholder="传递给程序的参数（可选）"></div>
+            <div class="field"><label for="f-workdir">起始目录（工作目录）</label><input id="f-workdir" placeholder="例如：C:\Users\Administrator\Documents"></div>
+            <div class="quick-actions">
+              <span>快速选择：</span>
+              <button type="button" data-exe="notepad.exe">记事本</button>
+              <button type="button" data-exe="calc.exe">计算器</button>
+              <button type="button" data-exe="powershell.exe">PowerShell</button>
+              <button type="button" data-exe="cmd.exe">命令提示符</button>
+            </div>
+          </div>
+          <!-- 条件与设置 -->
+          <div class="form-page" data-page="settings">
+            <div class="field"><label for="f-account">运行身份</label><select id="f-account"><option value="current">当前用户（登录时运行）</option><option value="system">SYSTEM 系统账户（无需登录）</option></select><small>系统账户拥有最高权限，适合后台维护类任务</small></div>
+            <label class="check-row"><input type="checkbox" id="f-highest" checked><span><strong>以最高权限运行</strong><small>需要管理员权限时使用</small></span></label>
+            <label class="check-row"><input type="checkbox" id="f-startwhen"><span><strong>错过计划时间后尽快启动</strong><small>电脑关机错过执行时间时补跑</small></span></label>
+            <label class="check-row"><input type="checkbox" id="f-hidden"><span><strong>隐藏任务</strong><small>不在任务列表中显示（本工具仍可管理）</small></span></label>
+          </div>
+        </div>
+        <div class="dialog-foot">
+          <button type="button" class="btn secondary" data-close="editor">取消</button>
+          <button type="submit" class="btn primary" id="btn-save">保存任务</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 详情抽屉 -->
+  <div class="overlay" id="detail-overlay" hidden>
+    <div class="drawer" role="dialog" aria-modal="true">
+      <div class="dialog-head"><div><h2 id="detail-title">任务详情</h2><p id="detail-subtitle">—</p></div><button class="icon-btn" data-close="detail"><svg><use href="#i-close"/></svg></button></div>
+      <div class="drawer-body" id="detail-body"></div>
+      <div class="drawer-foot"><button class="btn secondary" data-close="detail">关闭</button></div>
+    </div>
+  </div>
+
+  <!-- 确认弹窗 -->
+  <div class="overlay" id="confirm-overlay" hidden>
+    <div class="dialog confirm-dialog" role="alertdialog" aria-modal="true">
+      <div class="confirm-icon"><svg><use href="#i-trash"/></svg></div>
+      <h2 id="confirm-title">确认删除？</h2>
+      <p id="confirm-text">删除后无法恢复。</p>
+      <div class="dialog-foot"><button class="btn secondary" data-close="confirm">取消</button><button class="btn danger" id="btn-confirm-yes">确认</button></div>
+    </div>
+  </div>
+
+  <!-- 默认文件夹设置 -->
+  <div class="overlay" id="settings-overlay" hidden>
+    <div class="dialog settings-dialog" role="dialog" aria-modal="true">
+      <div class="dialog-head">
+        <div><h2>我的任务文件夹</h2><p>新建的任务会自动放进这个文件夹，方便集中管理</p></div>
+        <button class="icon-btn" data-close="settings"><svg><use href="#i-close"/></svg></button>
+      </div>
+      <div class="dialog-body">
+        <div class="field"><label for="settings-folder">文件夹路径</label>
+          <div class="input-with-icon"><svg><use href="#i-folder"/></svg><input id="settings-folder" placeholder="例如：\任务管家\"></div>
+          <small>例如 <code>\任务管家\</code> 或 <code>\我的自动化\脚本\</code>；也可填 <code>\</code> 表示系统根目录</small>
+        </div>
+        <div class="hint-box"><svg><use href="#i-info"/></svg> 系统里不存在这个文件夹也没关系：保存后点“创建文件夹”，或新建任务时系统会自动创建。</div>
+        <div class="backup-section">
+          <div class="backup-title">备份与恢复</div>
+          <p class="backup-note">导出“我的任务文件夹”里的任务为 JSON 文件，重装系统或换电脑后可导入恢复。</p>
+          <div class="backup-row">
+            <button type="button" class="ghost-btn" id="btn-export">导出备份</button>
+            <button type="button" class="ghost-btn" id="btn-import">导入恢复</button>
+            <input type="file" id="import-file" accept=".json,application/json" hidden>
+          </div>
+          <div class="backup-options">
+            <label>同名任务：
+              <select id="import-conflict">
+                <option value="skip">跳过（推荐）</option>
+                <option value="overwrite">覆盖</option>
+                <option value="rename">改名保留两份</option>
+              </select>
+            </label>
+            <label class="check-line"><input type="checkbox" id="import-remap" checked> 运行身份改为当前用户</label>
+          </div>
+          <div class="webdav-section">
+            <div class="backup-title">云端同步（WebDAV）</div>
+            <p class="backup-note">坚果云服务器填 <code>https://dav.jianguoyun.com/dav/</code>，账号填注册邮箱，密码填“应用密码”（不是登录密码）。凭证只保存在本机。<strong>根目录不能直接放文件</strong>，文件位置要写成「目录/文件名」：目录直接用坚果云里的一级目录名，如 <code>我的坚果云/taskui-backup.json</code>、<code>mydatas/taskui-backup.json</code>；目录不存在会自动创建。</p>
+            <div class="field"><label for="webdav-url">WebDAV 地址</label><input id="webdav-url" value="https://dav.jianguoyun.com/dav/"></div>
+            <div class="field-row">
+              <div class="field"><label for="webdav-user">账号</label><input id="webdav-user" autocomplete="off"></div>
+              <div class="field"><label for="webdav-pass">应用密码</label><input type="password" id="webdav-pass" autocomplete="off"></div>
+            </div>
+            <div class="field"><label for="webdav-path">云端文件位置</label><input id="webdav-path" value="我的坚果云/taskui-backup.json"></div>
+            <div class="backup-row">
+              <button type="button" class="ghost-btn" id="btn-webdav-save">保存配置</button>
+              <button type="button" class="ghost-btn" id="btn-webdav-upload">上传到云端</button>
+              <button type="button" class="ghost-btn" id="btn-webdav-download">从云端恢复</button>
+            </div>
+            <div id="webdav-status" class="backup-status"></div>
+          </div>
+          <div class="webdav-section">
+            <div class="backup-title">云端同步（GitHub 私有仓库）</div>
+            <p class="backup-note">代码可以公开，但任务备份请放在<strong>单独的私有仓库</strong>。token 只保存在本机、不会进浏览器，也不会随代码提交。</p>
+            <div class="field-row">
+              <div class="field"><label for="github-owner">仓库所有者</label><input id="github-owner" placeholder="你的 GitHub 用户名" autocomplete="off"></div>
+              <div class="field"><label for="github-repo">私有仓库名</label><input id="github-repo" placeholder="例如 taskui-backup" autocomplete="off"></div>
+            </div>
+            <div class="field-row">
+              <div class="field"><label for="github-branch">分支</label><input id="github-branch" value="main"></div>
+              <div class="field"><label for="github-path">文件内路径</label><input id="github-path" value="taskui-backup.json"></div>
+            </div>
+            <div class="field"><label for="github-token">Personal Access Token</label><input type="password" id="github-token" placeholder="只需该私有仓库的 Contents 读写权限" autocomplete="off"><small>在 GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens 生成，只勾选这一个私有仓库</small></div>
+            <div class="backup-row">
+              <button type="button" class="ghost-btn" id="btn-github-save">保存配置</button>
+              <button type="button" class="ghost-btn" id="btn-github-upload">上传到 GitHub</button>
+              <button type="button" class="ghost-btn" id="btn-github-download">从 GitHub 恢复</button>
+            </div>
+            <div id="github-status" class="backup-status"></div>
+          </div>
+        </div>
+      </div>
+      <div class="dialog-foot">
+        <button class="btn secondary" id="btn-create-folder">创建文件夹</button>
+        <button class="btn secondary" data-close="settings">取消</button>
+        <button class="btn primary" id="btn-save-settings">保存设置</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toasts"></div>
+  <div class="loading-mask" id="loading" hidden><div class="spinner"></div><span>正在处理…</span></div>
+  <script src="app.js"></script>
+</body>
+</html>
